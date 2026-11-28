@@ -3,11 +3,12 @@ import io
 from collections.abc import AsyncIterator
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from fastapi.responses import StreamingResponse
 
 from tollbooth.api.ledger_schemas import (
     LedgerQuery,
+    Metrics,
     RequestOut,
     RequestPage,
     RequestsQuery,
@@ -28,6 +29,24 @@ router = APIRouter(prefix="/admin", tags=["ledger"], dependencies=[Depends(requi
 async def spend(query: Annotated[SpendQuery, Query()], state: State) -> SpendReport:
     rows = await state.ledger.spend(query.group_by, query.to_filter())
     return SpendReport.of(query, rows)
+
+
+@router.get("/spend.csv", response_class=Response)
+async def spend_csv(query: Annotated[SpendQuery, Query()], state: State) -> Response:
+    """The `/spend` groups as CSV, without the total row."""
+    report = SpendReport.of(query, await state.ledger.spend(query.group_by, query.to_filter()))
+    buffer = io.StringIO()
+    writer = csv.DictWriter(buffer, fieldnames=["group", *Metrics.model_fields])
+    writer.writeheader()
+    for group in report.groups:
+        row = group.model_dump(mode="json")
+        writer.writerow({key: _cell(value) for key, value in row.items()})
+    filename = f"tollbooth-spend-by-{query.group_by}.csv"
+    return Response(
+        buffer.getvalue(),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/spend/timeseries")

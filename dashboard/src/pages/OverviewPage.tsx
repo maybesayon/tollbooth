@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { buildPath } from '../api/client'
 import { useSpend, useTimeseries } from '../api/queries'
 import type { GroupBy, LedgerFilters, Provider } from '../api/types'
 import { BreakdownTable } from '../components/overview/BreakdownTable'
@@ -63,7 +64,8 @@ export function OverviewPage() {
     team: filters.team || undefined,
   }
 
-  const breakdown = useSpend(split === 'none' ? 'team' : split, scope)
+  const groupBy = split === 'none' ? 'team' : split
+  const breakdown = useSpend(groupBy, scope)
   const teams = useSpend('team', { start: scope.start, end: scope.end, provider: scope.provider })
   const timeseries = useTimeseries(range.interval, split === 'none' ? null : split, scope)
 
@@ -167,7 +169,14 @@ export function OverviewPage() {
         {breakdown.data && !empty && (
           <section className="card" aria-labelledby="breakdown-title">
             <div className="card-header">
-              <h2 id="breakdown-title">Breakdown by {split === 'none' ? 'team' : split}</h2>
+              <h2 id="breakdown-title">Breakdown by {groupBy}</h2>
+              <a
+                className="button"
+                href={buildPath('/admin/spend.csv', { group_by: groupBy, ...scope })}
+                download
+              >
+                Export CSV
+              </a>
             </div>
             <div className="card-body card-body-flush">
               <BreakdownTable report={breakdown.data} colorOf={colorOf} />

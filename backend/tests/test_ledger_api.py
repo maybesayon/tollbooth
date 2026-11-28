@@ -233,5 +233,10 @@ async def test_requests_rejects_bad_params(
 
 
 async def test_ledger_routes_require_admin(client: httpx.AsyncClient) -> None:
-    for path in ("/admin/requests", "/admin/requests.csv", "/admin/spend/timeseries"):
+    for path in (
+        "/admin/requests",
+        "/admin/requests.csv",
+        "/admin/spend.csv",
+        "/admin/spend/timeseries",
+    ):
         assert (await client.get(path)).status_code == 401

@@ -1,3 +1,4 @@
+import csv
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
@@ -142,3 +143,42 @@ async def test_spend_rejects_bad_params(
 
 async def test_spend_requires_admin(client: httpx.AsyncClient) -> None:
     assert (await client.get("/admin/spend")).status_code == 401
+
+
+async def _spend_csv(
+    client: httpx.AsyncClient, headers: dict[str, str], **params: str
+) -> list[dict[str, str]]:
+    response = await client.get("/admin/spend.csv", params=params, headers=headers)
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/csv")
+    return list(csv.DictReader(response.text.splitlines()))
+
+
+@pytest.mark.usefixtures("seeded")
+async def test_spend_csv(
+    client: httpx.AsyncClient, admin_headers: dict[str, str], state: AppState
+) -> None:
+    rows = await _spend_csv(client, admin_headers)
+    assert list(rows[0]) == [
+        "group",
+        "requests",
+        "input_tokens",
+        "output_tokens",
+        "cache_read_tokens",
+        "cache_write_tokens",
+        "cost_usd",
+        "unpriced_requests",
+        "error_requests",
+    ]
+    assert [(r["group"], r["cost_usd"]) for r in rows] == [
+        ("ads", "0.01953"),
+        ("search", "0.000517801"),
+    ]
+    [ads] = await _spend_csv(client, admin_headers, team="ads")
+    assert ads["group"] == "ads"
+
+    await state.ledger.record(replace(BASE, id=new_id(), model="=1+1"))
+    models = await _spend_csv(client, admin_headers, group_by="model")
+    costs = {r["group"]: r["cost_usd"] for r in models}
+    assert costs["mystery-model"] == "0"
+    assert "'=1+1" in costs
