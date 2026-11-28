@@ -41,6 +41,17 @@ describe('overview', () => {
     expect(rows[2]).toHaveTextContent('$0.0421')
   })
 
+  it('exports the breakdown on screen as CSV', async () => {
+    fakeApi({ ...EMPTY_ROUTES, '/admin/spend': spendReport(GROUPS) })
+    renderApp('/?split=model&team=search')
+    const link = await screen.findByRole('link', { name: 'Export CSV' })
+    const url = new URL(link.getAttribute('href')!, 'http://localhost')
+    expect(url.pathname).toBe('/admin/spend.csv')
+    expect(url.searchParams.get('group_by')).toBe('model')
+    expect(url.searchParams.get('team')).toBe('search')
+    expect(url.searchParams.has('start') && url.searchParams.has('end')).toBe(true)
+  })
+
   it('gives table rows the same colors as the chart, including Other', async () => {
     const models = Array.from({ length: 8 }, (_, i) => ({
       ...metrics({ requests: 1, cost_usd: String(8 - i) }),

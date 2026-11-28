@@ -138,6 +138,7 @@ Admin routes take an API token (or the admin token) as `Authorization: Bearer â€
 | `GET` | `/admin/keys/{id}` | Get one key |
 | `POST` | `/admin/keys/{id}/revoke` | Revoke a key. Its ledger history is kept. |
 | `GET` | `/admin/spend` | Spend report: `group_by=team\|model\|provider\|key`, plus the ledger filters below |
+| `GET` | `/admin/spend.csv` | The same report as a CSV download, one row per group |
 | `GET` | `/admin/spend/timeseries` | Spend per `interval=day\|hour` bucket (UTC), optionally split by `group_by`; `start` and `end` required |
 | `GET` | `/admin/requests` | Ledger entries, newest first, metadata only. Paged with `limit` and `cursor` (`next_cursor` from the previous page). |
 | `GET` | `/admin/requests.csv` | Every matching entry as a CSV download, with the same filters and fields |
