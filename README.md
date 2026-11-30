@@ -260,12 +260,15 @@ cd dashboard && npm install && npm run dev   # http://localhost:5173/dashboard/,
 ```bash
 cd backend
 uv sync
+mkdir -p data
 uv run pytest
 uv run ruff check && uv run ruff format --check
-TOLLBOOTH_ADMIN_TOKEN=dev TOLLBOOTH_ENCRYPTION_KEY=... uv run uvicorn tollbooth.main:create_app --factory --reload
+TOLLBOOTH_ADMIN_TOKEN=dev TOLLBOOTH_ENCRYPTION_KEY=... uv run uvicorn tollbooth.main:create_app --factory --reload --port 8080
 ```
 
 Tests run against in-process fakes of both provider APIs, so they need no network access or API keys. They use SQLite by default; set `TOLLBOOTH_TEST_POSTGRES_URL=postgresql+asyncpg://user@localhost:5432/postgres` to run the same suite against Postgres (each test gets a fresh database; the user needs `CREATEDB`).
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
 
 ## Roadmap
 
