@@ -1,0 +1,80 @@
+name: Bug report
+description: Something in Tollbooth does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove secrets and content before posting.** Issues are public. Never paste prompts or responses, provider keys (`sk-…`), virtual keys (`tb_…`), API tokens (`tbu_…`), the admin token, the encryption key, or Slack and webhook URLs.
+
+        The ledger ID and upstream request ID of an affected request are safe to share.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Image tag (for example 0.1.0) or commit SHA
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How are you running it?
+      options:
+        - Published Docker image
+        - Docker Compose
+        - From source
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - SQLite
+        - Postgres
+    validations:
+      required: true
+  - type: dropdown
+    id: endpoint
+    attributes:
+      label: Affected area
+      options:
+        - OpenAI chat completions
+        - Anthropic messages
+        - Admin API
+        - Dashboard
+        - Budgets or alerts
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: streamed
+    attributes:
+      label: Streaming request?
+      options:
+        - "Yes"
+        - "No"
+        - Not a proxied request
+  - type: input
+    id: client
+    attributes:
+      label: Client SDK and version
+      placeholder: openai-python 1.x
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: With secrets removed
+      render: shell
