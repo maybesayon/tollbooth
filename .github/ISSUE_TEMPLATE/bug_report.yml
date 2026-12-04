@@ -12,7 +12,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Image tag (for example 0.1.0) or commit SHA
+      description: "Output of `tollbooth --version` (Docker Compose: `docker compose exec tollbooth tollbooth --version`) or the image tag. From source, add the commit SHA."
     validations:
       required: true
   - type: dropdown
