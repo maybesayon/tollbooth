@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import getpass
+import importlib.metadata
 import os
 import re
 import sys
@@ -18,6 +19,8 @@ DEFAULT_DATABASE_URL = "sqlite+aiosqlite:///./data/tollbooth.db"
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tollbooth", description="Tollbooth administration")
+    version = importlib.metadata.version("tollbooth")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {version}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     copy = commands.add_parser(

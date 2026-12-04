@@ -79,6 +79,7 @@ jobs:
             -e TOLLBOOTH_ENCRYPTION_KEY=$(python3 -c "import base64, os; print(base64.urlsafe_b64encode(os.urandom(32)).decode())") \
             tollbooth:ci
           for i in $(seq 1 30); do curl -fs localhost:8080/healthz && break; sleep 1; done
+          docker exec tollbooth tollbooth --version
           curl -fs -H "Authorization: Bearer ci-admin" localhost:8080/admin/spend
           curl -fs localhost:8080/dashboard/ | grep -q '<div id="root">'
           docker logs tollbooth
