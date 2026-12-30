@@ -31,6 +31,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.1.1",
     "pytest-asyncio>=1.4.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.16.8",
 ]
 
@@ -51,3 +52,11 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 pythonpath = ["tests"]
+
+[tool.coverage.run]
+source = ["tollbooth"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+fail_under = 90
+skip_covered = true
